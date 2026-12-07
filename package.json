@@ -1,0 +1,43 @@
+{
+  "name": "ecommerce-platform",
+  "version": "1.0.0",
+  "description": "Enterprise E-Commerce Platform - Modular Monolith",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel --filter=@ecommerce/api --filter=@ecommerce/web dev",
+    "dev:api": "pnpm --filter=api dev",
+    "dev:web": "pnpm --filter=web dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter=@ecommerce/api start:prod",
+    "build:api": "pnpm --filter=api build",
+    "build:web": "pnpm --filter=web build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "test:unit": "pnpm -r test:unit",
+    "test:integration": "pnpm --filter=api test:integration",
+    "test:e2e": "pnpm --filter=web test:e2e",
+    "db:generate": "pnpm --filter=api db:generate",
+    "db:push": "pnpm --filter=api db:push",
+    "db:migrate": "pnpm --filter=api db:migrate",
+    "db:seed": "pnpm --filter=api db:seed",
+    "db:seed:catalog": "pnpm --filter=api db:seed:catalog",
+    "db:studio": "pnpm --filter=api db:studio",
+    "docker:up": "docker compose -f infrastructure/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose -f infrastructure/docker/docker-compose.yml down",
+    "docker:logs": "docker compose -f infrastructure/docker/docker-compose.yml logs -f",
+    "clean": "pnpm -r clean && rm -rf node_modules"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.7.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "typescript": "^5.6.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}
