@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../services/api';
+import { formatPrice } from '../../utils/currency';
 
 type Overview = {
   summary: { revenue: number; periodOrders: number; totalOrders: number; customers: number; activeProducts: number; pendingOrders: number };
@@ -28,7 +29,7 @@ export function AdminAnalytics() {
   const summary = overview?.summary;
   const maxRevenue = Math.max(1, ...(overview?.dailySales.map((day) => day.revenue) || [1]));
   const metricCards = [
-    ['Captured revenue', `$${Number(summary?.revenue || 0).toFixed(2)}`],
+    ['Captured revenue', formatPrice(Number(summary?.revenue || 0))],
     [`Orders (${days} days)`, summary?.periodOrders ?? '—'],
     ['All orders', summary?.totalOrders ?? '—'],
     ['Customers', summary?.customers ?? '—'],
@@ -45,13 +46,13 @@ export function AdminAnalytics() {
         <div className="rounded-xl border border-secondary-200 bg-white p-5">
           <h2 className="text-lg font-semibold">Daily captured sales</h2>
           <div className="mt-5 flex h-56 items-end gap-1 overflow-x-auto border-b border-secondary-200 pb-2">
-            {overview?.dailySales.map((day) => <div key={day.date} className="group flex h-full min-w-5 flex-1 flex-col justify-end" title={`${day.date}: $${day.revenue.toFixed(2)} · ${day.orders} orders`}><div className="w-full rounded-t bg-primary-500 group-hover:bg-primary-700" style={{ height: `${Math.max(day.revenue ? 4 : 0, day.revenue / maxRevenue * 100)}%` }} /><span className="mt-1 -rotate-45 origin-top-left text-[9px] text-secondary-500">{new Date(`${day.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span></div>)}
+            {overview?.dailySales.map((day) => <div key={day.date} className="group flex h-full min-w-5 flex-1 flex-col justify-end" title={`${day.date}: ${formatPrice(day.revenue)} · ${day.orders} orders`}><div className="w-full rounded-t bg-primary-500 group-hover:bg-primary-700" style={{ height: `${Math.max(day.revenue ? 4 : 0, day.revenue / maxRevenue * 100)}%` }} /><span className="mt-1 -rotate-45 origin-top-left text-[9px] text-secondary-500">{new Date(`${day.date}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span></div>)}
           </div>
           {!overview?.dailySales.some((day) => day.revenue > 0) && <p className="mt-4 text-sm text-secondary-500">No captured sales in this period.</p>}
         </div>
         <div className="overflow-x-auto rounded-xl border border-secondary-200 bg-white">
           <h2 className="border-b px-5 py-4 text-lg font-semibold">Top products by units sold</h2>
-          <table className="min-w-full divide-y divide-secondary-200 text-left text-sm"><thead className="bg-secondary-50 text-secondary-600"><tr><th className="px-4 py-3">Product</th><th className="px-4 py-3">Units</th><th className="px-4 py-3">Captured revenue</th></tr></thead><tbody className="divide-y divide-secondary-100">{overview?.topProducts.map((product) => <tr key={product.productId}><td className="px-4 py-3">{product.name}</td><td className="px-4 py-3">{product.unitsSold}</td><td className="px-4 py-3">${Number(product.revenue).toFixed(2)}</td></tr>)}{!overview?.topProducts.length && <tr><td colSpan={3} className="px-4 py-8 text-center text-secondary-500">No captured sales to rank yet.</td></tr>}</tbody></table>
+          <table className="min-w-full divide-y divide-secondary-200 text-left text-sm"><thead className="bg-secondary-50 text-secondary-600"><tr><th className="px-4 py-3">Product</th><th className="px-4 py-3">Units</th><th className="px-4 py-3">Captured revenue</th></tr></thead><tbody className="divide-y divide-secondary-100">{overview?.topProducts.map((product) => <tr key={product.productId}><td className="px-4 py-3">{product.name}</td><td className="px-4 py-3">{product.unitsSold}</td><td className="px-4 py-3">{formatPrice(product.revenue)}</td></tr>)}{!overview?.topProducts.length && <tr><td colSpan={3} className="px-4 py-8 text-center text-secondary-500">No captured sales to rank yet.</td></tr>}</tbody></table>
         </div>
       </>}
     </section>

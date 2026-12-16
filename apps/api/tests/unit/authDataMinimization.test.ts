@@ -114,4 +114,27 @@ describe('authentication data minimization', () => {
     expect(JSON.stringify(vi.mocked(logger.error).mock.calls)).not.toContain('smtp.internal.example');
     config.email.enabled = false;
   });
+
+  it('creates a one-hour hashed reset token and sends the raw token only by email', async () => {
+    vi.mocked(prisma.user.findUnique).mockResolvedValue({ id: 'user-3', email: 'customer@example.test' } as never);
+    vi.mocked(prisma.passwordResetToken.deleteMany).mockResolvedValue({ count: 0 } as never);
+    vi.mocked(prisma.passwordResetToken.create).mockResolvedValue({} as never);
+    vi.mocked(emailService.sendPasswordReset).mockResolvedValue(undefined);
+    config.email.enabled = true;
+
+    await authService.forgotPassword('CUSTOMER@example.test');
+
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({ where: { email: 'customer@example.test' } });
+    expect(prisma.passwordResetToken.create).toHaveBeenCalledTimes(1);
+    const createArg = vi.mocked(prisma.passwordResetToken.create).mock.calls[0][0] as {
+      data: { userId: string; token: string; expiresAt: Date };
+    };
+    const sendArg = vi.mocked(emailService.sendPasswordReset).mock.calls[0];
+    expect(createArg.data.userId).toBe('user-3');
+    expect(createArg.data.token).not.toBe(sendArg[1]);
+    expect(sendArg[0]).toBe('customer@example.test');
+    expect(createArg.data.expiresAt.getTime()).toBeGreaterThan(Date.now() + 59 * 60 * 1000);
+    expect(createArg.data.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 60 * 60 * 1000);
+    config.email.enabled = false;
+  });
 });

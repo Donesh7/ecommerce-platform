@@ -55,12 +55,20 @@ app.use(cors({
 
 // Apply request limits before parsing potentially large or sensitive bodies.
 // The limiter only uses the request IP/path, so it does not depend on parsers.
-const globalRateLimit = redisRateLimit('global', config.rateLimit.maxRequests, config.rateLimit.windowMs);
+// Vite dev reloads can generate many local catalog/bootstrap requests while
+// developing. Keep production's global default, but avoid locking out local
+// UI work during ordinary development.
+const globalRequestLimit = config.app.isDevelopment
+  ? Math.max(config.rateLimit.maxRequests, 1000)
+  : config.rateLimit.maxRequests;
+const globalRateLimit = redisRateLimit('global', globalRequestLimit, config.rateLimit.windowMs);
 app.use(globalRateLimit);
 
 // Keep authentication endpoints under a stricter limit before parsing as well.
 const authRateLimit = redisRateLimit('auth', config.rateLimit.authMax, 15 * 60 * 1000);
 app.use('/api/v1/auth', authRateLimit);
+const chatRateLimit = redisRateLimit('chat', 20, 15 * 60 * 1000);
+app.use('/api/v1/chat', chatRateLimit);
 const imageUploadRateLimit = redisRateLimit('image-upload', 10, 60 * 1000);
 app.use('/api/v1/images/upload', imageUploadRateLimit);
 
@@ -90,12 +98,28 @@ app.use('/uploads', express.static(resolve(config.upload.uploadDir), {
 function redisRateLimit(prefix: string, maxRequests: number, windowMs: number) {
   return async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     if (config.app.isTest || req.path.startsWith('/health')) return next();
+    const isAuthRoute = req.originalUrl.split('?')[0].startsWith('/api/v1/auth/');
+    // Auth routes already have their own per-endpoint limiter below. Do not
+    // make browser bootstrap requests consume the unrelated global API quota.
+    if (prefix === 'global' && isAuthRoute) return next();
     try {
-      const { count, ttl } = await cache.incrementRateLimit(`${prefix}:${req.ip || 'unknown'}`, windowMs);
-      res.setHeader('RateLimit-Limit', String(maxRequests));
-      res.setHeader('RateLimit-Remaining', String(Math.max(0, maxRequests - count)));
+      // Auth traffic has different retry patterns per endpoint. Keep session
+      // bootstrap (/me, /refresh, /csrf-token) and interactive login attempts
+      // from consuming the same IP bucket so background calls cannot lock out
+      // an untouched login form. Each auth endpoint still retains its limit.
+      const endpointScope = prefix === 'auth' ? `:${req.method}:${req.path}` : '';
+      const { count, ttl } = await cache.incrementRateLimit(`${prefix}:${req.ip || 'unknown'}${endpointScope}`, windowMs);
+      const authBootstrapEndpoint = prefix === 'auth' && [
+        'GET:/me',
+        'GET:/status',
+        'GET:/csrf-token',
+        'POST:/refresh',
+      ].includes(`${req.method}:${req.path}`);
+      const endpointMaxRequests = authBootstrapEndpoint ? Math.max(maxRequests, 120) : maxRequests;
+      res.setHeader('RateLimit-Limit', String(endpointMaxRequests));
+      res.setHeader('RateLimit-Remaining', String(Math.max(0, endpointMaxRequests - count)));
       res.setHeader('RateLimit-Reset', String(Math.ceil(Date.now() / 1000) + ttl));
-      if (count > maxRequests) {
+      if (count > endpointMaxRequests) {
         res.setHeader('Retry-After', String(ttl));
         res.status(429).json({
           success: false,

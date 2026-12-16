@@ -101,6 +101,10 @@ export const authService = {
   async register(input: RegisterInput): Promise<{ user: UserProfile }> {
     const { email, password, firstName, lastName, phone } = input;
 
+    if (!config.email.enabled) {
+      throw new AppError('EMAIL_NOT_CONFIGURED', 'Registration is unavailable because verification email delivery is not configured.', 503);
+    }
+
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
@@ -125,13 +129,101 @@ export const authService = {
         lastName,
         phone,
         role: UserRole.CUSTOMER,
-        status: UserStatus.ACTIVE,
-        emailVerified: true,
+        status: UserStatus.PENDING_VERIFICATION,
+        emailVerified: false,
       },
     });
 
-    logger.info('User registered', { userId: user.id });
+    const verificationToken = randomBytes(32).toString('hex');
+    const storedToken = hashOpaqueToken(verificationToken);
+    try {
+      await prisma.emailVerificationToken.create({
+        data: {
+          userId: user.id,
+          token: storedToken,
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        },
+      });
+      await emailService.sendEmailVerification(user.email, verificationToken);
+    } catch (error) {
+      await prisma.user.delete({ where: { id: user.id } }).catch(() => undefined);
+      logger.error('Verification email delivery failed during registration', {
+        userId: user.id,
+        errorType: error instanceof Error ? error.name : 'UnknownError',
+      });
+      throw new AppError('VERIFICATION_EMAIL_DELIVERY_FAILED', 'We could not send the verification email. Please try again later.', 503);
+    }
+
+    logger.info('User registered and verification email sent', { userId: user.id });
     return { user: toUserProfile(user) };
+  },
+
+  async verifyEmail(token: string): Promise<void> {
+    const tokenHash = hashOpaqueToken(token);
+    const now = new Date();
+
+    await prisma.$transaction(async (tx) => {
+      const tokenRecord = await tx.emailVerificationToken.findUnique({
+        where: { token: tokenHash },
+        select: { id: true, userId: true, expiresAt: true },
+      });
+      if (!tokenRecord || tokenRecord.expiresAt <= now) {
+        throw new ValidationError('This verification link is invalid or expired. Request a new one.');
+      }
+
+      const consumed = await tx.emailVerificationToken.deleteMany({
+        where: { id: tokenRecord.id, expiresAt: { gt: now } },
+      });
+      if (consumed.count !== 1) {
+        throw new ValidationError('This verification link is invalid or expired. Request a new one.');
+      }
+
+      const activated = await tx.user.updateMany({
+        where: { id: tokenRecord.userId, status: UserStatus.PENDING_VERIFICATION, emailVerified: false },
+        data: { status: UserStatus.ACTIVE, emailVerified: true },
+      });
+      if (activated.count !== 1) {
+        throw new ValidationError('This verification link is invalid or expired. Request a new one.');
+      }
+    });
+
+    logger.info('Email address verified');
+  },
+
+  async resendEmailVerification(email: string): Promise<void> {
+    if (!config.email.enabled) {
+      throw new AppError('EMAIL_NOT_CONFIGURED', 'Email verification is unavailable because SMTP email delivery is not configured.', 503);
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+      select: { id: true, email: true, emailVerified: true, status: true },
+    });
+    if (!user || user.emailVerified || user.status !== UserStatus.PENDING_VERIFICATION) return;
+
+    await prisma.emailVerificationToken.deleteMany({ where: { userId: user.id } });
+    const verificationToken = randomBytes(32).toString('hex');
+    const storedToken = hashOpaqueToken(verificationToken);
+    await prisma.emailVerificationToken.create({
+      data: {
+        userId: user.id,
+        token: storedToken,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      },
+    });
+
+    try {
+      await emailService.sendEmailVerification(user.email, verificationToken);
+    } catch (error) {
+      await prisma.emailVerificationToken.deleteMany({ where: { userId: user.id, token: storedToken } });
+      logger.error('Verification email resend failed', {
+        userId: user.id,
+        errorType: error instanceof Error ? error.name : 'UnknownError',
+      });
+      throw new AppError('VERIFICATION_EMAIL_DELIVERY_FAILED', 'We could not send the verification email. Please try again later.', 503);
+    }
+
+    logger.info('Verification email resent', { userId: user.id });
   },
 
   // Login user
@@ -154,12 +246,10 @@ export const authService = {
       throw new AuthenticationError('Invalid credentials');
     }
 
-    if (user.status === UserStatus.PENDING_VERIFICATION) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: { status: UserStatus.ACTIVE },
-      });
-    } else if (user.status !== UserStatus.ACTIVE) {
+    if (!user.emailVerified || user.status === UserStatus.PENDING_VERIFICATION) {
+      throw new AuthenticationError('Please verify your email address before signing in.');
+    }
+    if (user.status !== UserStatus.ACTIVE) {
       throw new AuthenticationError('This account is not active.');
     }
 

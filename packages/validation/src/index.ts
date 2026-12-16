@@ -98,6 +98,28 @@ export const resetPasswordSchema = z.object({
   password: passwordSchema,
 });
 
+export const verifyEmailSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/i, { message: 'Invalid verification token' }),
+});
+
+export const resendEmailVerificationSchema = z.object({
+  email: emailSchema,
+});
+
+export const chatRequestSchema = z.object({
+  messages: z.array(z.object({
+    role: z.enum(['user', 'assistant']),
+    content: z.string().trim().min(1).max(2000),
+  })).min(1).max(12).superRefine((messages, context) => {
+    if (messages.at(-1)?.role !== 'user') {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: 'The latest chat message must be from the user' });
+    }
+    if (messages.reduce((total, message) => total + message.content.length, 0) > 10000) {
+      context.addIssue({ code: z.ZodIssueCode.custom, message: 'Chat history is too long' });
+    }
+  }),
+});
+
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1).optional(),
 }).strict().optional().transform((data) => data ?? {});
@@ -460,6 +482,9 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>;
+export type ResendEmailVerificationInput = z.infer<typeof resendEmailVerificationSchema>;
+export type ChatRequestInput = z.infer<typeof chatRequestSchema>;
 export type CreateAddressInput = z.infer<typeof createAddressSchema>;
 export type UpdateAddressInput = z.infer<typeof updateAddressSchema>;
 

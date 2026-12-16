@@ -13,11 +13,14 @@ Unless marked public or guest-capable below, send the signed-in user's HTTP-only
 | GET | `/health/live` | Public | Liveness probe |
 | GET | `/api/v1` | Public | API version and route-group index |
 | POST | `/auth/register` | Public | Create account |
+| POST | `/auth/verify-email` | Public | Verify a 24-hour, single-use registration token |
+| POST | `/auth/resend-verification` | Public | Request another verification email |
 | POST | `/auth/login` | Public | Sign in |
 | POST | `/auth/google` | Public | Google sign-in/account creation |
 | POST | `/auth/refresh` | Public | Refresh session/access token |
 | POST | `/auth/forgot-password` | Public | Request password reset email |
 | POST | `/auth/reset-password` | Public | Set password using reset token |
+| POST | `/chat` | Public, rate-limited | Get a Hugging Face shopping-assistant response using recent messages and active catalog context |
 | GET | `/auth/csrf-token` | Public | Issue CSRF token cookie and value |
 | GET | `/auth/status` | Public/optional session | Check current authentication state |
 | GET | `/auth/me` | Signed in | Get authenticated user |

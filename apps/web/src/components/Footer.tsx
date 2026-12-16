@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Truck, Shield, RotateCcw } from 'lucide-react';
 
 const features = [
-  { icon: Truck, title: 'Free Shipping', desc: 'On orders over $100' },
+  { icon: Truck, title: 'Free Shipping', desc: 'On orders over ₹100' },
   { icon: Shield, title: 'Secure Payment', desc: '100% secure checkout' },
   { icon: RotateCcw, title: 'Easy Returns', desc: '30-day return policy' },
 ];
@@ -43,7 +43,7 @@ export function Footer() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v18a2 2 0 002 2h12a2 2 0 002-2v-5" />
                   </svg>
                 </div>
-                <span className="text-2xl font-bold text-white">ShopHub</span>
+                <span className="text-2xl font-bold text-white">Doomsday</span>
               </Link>
               <p className="text-secondary-400 mb-6 max-w-xs">
                 Your premier destination for quality products at unbeatable prices.
@@ -97,7 +97,7 @@ export function Footer() {
         <div className="container-custom">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-secondary-500 text-sm">
-              © {new Date().getFullYear()} ShopHub. All rights reserved.
+              © {new Date().getFullYear()} Doomsday. All rights reserved.
             </p>
             <div className="flex items-center gap-6">
               <Link to="/privacy" className="text-secondary-500 hover:text-white text-sm transition-colors">Privacy Policy</Link>

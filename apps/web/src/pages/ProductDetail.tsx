@@ -13,6 +13,8 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import { formatPrice } from '../utils/currency';
+import { ProductImage } from '../components/ProductImage';
 
 export function ProductDetail() {
   const { id, slug } = useParams<{ id?: string; slug?: string }>();
@@ -76,13 +78,6 @@ export function ProductDetail() {
   useEffect(() => {
     fetchProduct();
   }, [fetchProduct]);
-
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(Number(price));
-  };
 
   const handleAddToCart = async () => {
     if (!product) return;
@@ -219,7 +214,7 @@ export function ProductDetail() {
                 className="w-full h-full focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 rounded-2xl"
                 aria-label="Zoom product image"
               >
-                <img
+                <ProductImage
                   src={images[selectedImage].url}
                   alt={images[selectedImage].altText || product.name}
                   className="w-full h-96 object-cover transition-transform duration-300 hover:scale-[1.02]"
@@ -264,7 +259,7 @@ export function ProductDetail() {
                     aria-label={`View image ${index + 1}`}
                     aria-current={selectedImage === index}
                   >
-                    <img
+                    <ProductImage
                       src={image.url}
                       alt={image.altText || `${product.name} - image ${index + 1}`}
                       className="w-full h-full object-cover"
@@ -282,7 +277,7 @@ export function ProductDetail() {
               showCloseButton
             >
               <div className="relative aspect-square">
-                <img
+                <ProductImage
                   src={images[selectedImage].url}
                   alt={images[selectedImage].altText || product.name}
                   className="w-full h-full object-contain"
@@ -469,7 +464,7 @@ export function ProductDetail() {
             <div className="flex flex-wrap gap-4 pt-4 border-t border-secondary-200">
               <div className="flex items-center gap-2 text-sm text-secondary-600">
                 <Truck className="w-5 h-5 text-primary-600" />
-                <span>Free shipping over $100</span>
+                <span>Free shipping over ₹100</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-secondary-600">
                 <RotateCcw className="w-5 h-5 text-primary-600" />
@@ -720,20 +715,11 @@ function ReviewCard({ review }: { review: Review }) {
 
 // Reuse ProductCard from Products page
 function ProductCard({ product }: { product: any }) {
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(price));
-  };
-
   return (
     <Link to={`/products/${product.id}`} className="card-hover group">
       <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary-50">
         {product.images[0] && (
-          <img
-            src={product.images[0].url}
-            alt={product.images[0].altText || product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
+          <ProductImage src={product.images[0]?.url} alt={product.images[0]?.altText || product.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
         )}
         {product.compareAtPrice && (
           <span className="absolute top-3 left-3 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">

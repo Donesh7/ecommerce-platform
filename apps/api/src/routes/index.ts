@@ -15,6 +15,7 @@ import { auditLogRoutes } from './audit-logs';
 import { couponRoutes } from './coupons';
 import { analyticsRoutes } from './analytics';
 import { imageRoutes } from './images';
+import { chatRoutes } from './chat';
 
 export const apiRoutes = Router();
 
@@ -40,6 +41,7 @@ apiRoutes.get('/', (_req, res) => {
         auditLogs: '/audit-logs',
         analytics: '/analytics',
         images: '/images',
+        chat: '/chat',
       },
     },
   });
@@ -78,6 +80,7 @@ apiRoutes.use('/reviews', reviewRoutes);
 apiRoutes.use('/audit-logs', auditLogRoutes);
 apiRoutes.use('/analytics', analyticsRoutes);
 apiRoutes.use('/images', imageRoutes);
+apiRoutes.use('/chat', chatRoutes);
 
 // 404 for unknown API routes
 apiRoutes.use('*', (req, res) => {

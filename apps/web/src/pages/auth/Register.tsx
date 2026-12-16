@@ -124,14 +124,15 @@ export function Register() {
       });
       showToast({
         type: 'success',
-        title: 'Account created!',
-        message: 'Your account is ready. Please sign in.',
+        title: 'Check your email',
+        message: 'We sent a verification link. Verify your email before signing in.',
       });
-      navigate(`/login?email=${encodeURIComponent(formData.email)}`, { replace: true });
+      navigate(`/verify-email?email=${encodeURIComponent(formData.email)}`, { replace: true });
     } catch (err: any) {
       const message = err.response?.data?.error?.message || err.message || 'Registration failed';
       if (message.includes('Email already registered')) {
-        setErrors({ email: 'This email is already registered' });
+        showToast({ type: 'info', title: 'Account already exists', message: 'You can sign in or request a verification link if the account is still pending.' });
+        navigate(`/verify-email?email=${encodeURIComponent(formData.email)}`, { replace: true });
       } else {
         setErrors({ form: message });
       }
@@ -166,7 +167,7 @@ export function Register() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v18a2 2 0 002 2h12a2 2 0 002-2v-5" />
               </svg>
             </div>
-            <span className="text-2xl font-bold text-secondary-900">ShopHub</span>
+            <span className="text-2xl font-bold text-secondary-900">Doomsday</span>
           </Link>
           <h1 className="heading-3">Create your account</h1>
           <p className="text-secondary-600 mt-2">Join thousands of happy shoppers</p>

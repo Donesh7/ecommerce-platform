@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { apiClient } from '../../services/api';
+import { formatPrice } from '../../utils/currency';
 import { useToast } from '../../components/Toast';
 import { Button } from '../../components/ui/Button';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
@@ -130,7 +131,7 @@ export function AdminCoupons() {
           <tbody className="divide-y divide-secondary-100">
             {coupons.map((coupon) => <tr key={coupon.id}>
               <td className="px-4 py-3"><strong>{coupon.code}</strong><br/><span className="text-xs text-secondary-500">{coupon.description}</span></td>
-              <td className="px-4 py-3">{coupon.type === 'PERCENTAGE' ? `${coupon.value}%` : coupon.type === 'FREE_SHIPPING' ? 'Free shipping' : `$${Number(coupon.value).toFixed(2)}`}</td>
+              <td className="px-4 py-3">{coupon.type === 'PERCENTAGE' ? `${coupon.value}%` : coupon.type === 'FREE_SHIPPING' ? 'Free shipping' : formatPrice(coupon.value)}</td>
               <td className="px-4 py-3">{coupon.usageCount}{coupon.usageLimit ? ` / ${coupon.usageLimit}` : ''}</td>
               <td className="whitespace-nowrap px-4 py-3">{new Date(coupon.startsAt).toLocaleDateString()} – {new Date(coupon.expiresAt).toLocaleDateString()}</td>
               <td className="px-4 py-3">{coupon.isActive ? 'Active' : 'Inactive'}</td>

@@ -7,6 +7,8 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { Modal } from '../../components/ui/Modal';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { ImageUploadField } from '../../components/admin/ImageUploadField';
+import { formatPrice } from '../../utils/currency';
+import { ProductImage } from '../../components/ProductImage';
 
 type ProductRow = {
   id: string; sku: string; name: string; slug: string; description?: string; shortDescription?: string;
@@ -170,7 +172,6 @@ export function AdminProducts() {
     setForm(current => ({ ...current, inventory: { ...current.inventory, [key]: value } }));
   };
 
-  const formatPrice = (value: number | string) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(value));
 
   return (
     <main className="min-h-screen bg-secondary-50">
@@ -212,7 +213,7 @@ export function AdminProducts() {
                 <tbody className="divide-y divide-secondary-200">
                   {products.map(product => <tr key={product.id} className="hover:bg-secondary-50">
                     <td className="px-6 py-4"><div className="flex items-center gap-3">
-                      {product.images?.[0] ? <img src={product.images[0].url} alt={product.images[0].altText || product.name} className="h-12 w-12 rounded-lg bg-secondary-100 object-cover" /> : <div className="h-12 w-12 rounded-lg bg-secondary-100" />}
+                      <ProductImage src={product.images?.[0]?.url} alt={product.images?.[0]?.altText || product.name} className="h-12 w-12 rounded-lg bg-secondary-100 object-cover" />
                       <div><p className="font-medium text-secondary-900">{product.name}</p><p className="text-sm text-secondary-500">{product.sku}</p></div>
                     </div></td>
                     <td className="px-6 py-4 text-sm text-secondary-600">{product.category?.name || 'Uncategorized'}</td>

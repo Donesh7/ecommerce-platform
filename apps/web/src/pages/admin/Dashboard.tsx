@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from '../../components/ui/Button';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { apiClient } from '../../services/api';
+import { formatPrice } from '../../utils/currency';
 
 type Overview = {
   summary: { revenue: number; totalOrders: number; customers: number; activeProducts: number; pendingOrders: number };
@@ -102,7 +103,7 @@ export function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StatCard
             title="Total Revenue"
-            value={loadingData ? '…' : `$${Number(overview?.summary.revenue || 0).toFixed(2)}`}
+            value={loadingData ? '…' : formatPrice(Number(overview?.summary.revenue || 0))}
             icon={<DollarSign className="w-6 h-6" />}
             change="Captured payments"
             href="/admin/analytics"

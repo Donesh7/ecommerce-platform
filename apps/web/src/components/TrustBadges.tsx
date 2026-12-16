@@ -23,7 +23,7 @@ export const TRUST_BADGES = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 011-1h2a1 1 0 011 1v15a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1h2" />
       </svg>
     ),
-    label: 'Free shipping over $100'
+    label: 'Free shipping over ₹100'
   },
   {
     icon: (

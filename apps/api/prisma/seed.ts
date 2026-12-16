@@ -623,7 +623,7 @@ async function main() {
   console.log('⚙️ Creating settings...');
 
   const settings = [
-    { key: 'site_name', value: 'E-Commerce Platform', description: 'Site name', isPublic: true },
+    { key: 'site_name', value: 'Doomsday', description: 'Site name', isPublic: true },
     { key: 'site_description', value: 'Your premier online shopping destination', description: 'Site description', isPublic: true },
     { key: 'default_currency', value: 'USD', description: 'Default currency', isPublic: true },
     { key: 'tax_rate', value: 0.08, description: 'Default tax rate (8%)', isPublic: false },

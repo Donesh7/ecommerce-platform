@@ -193,8 +193,7 @@ export const orderService = {
 
     // Calculate totals
     const subtotal = orderItems.reduce((sum, item) => sum + Number(item.unitPrice) * item.quantity, 0);
-    const taxRate = 0.08; // 8% tax
-    const taxAmount = Math.round(subtotal * taxRate * 100) / 100;
+    const taxAmount = 0;
     const shippingAmount = subtotal >= 100 ? 0 : 9.99;
     const total = subtotal + taxAmount + shippingAmount - discountAmount;
 
@@ -250,7 +249,7 @@ export const orderService = {
           shippingAmount,
           discountAmount,
           total,
-          currency: 'USD',
+          currency: 'INR',
           shippingAddress: {
             firstName: shippingAddress.firstName,
             lastName: shippingAddress.lastName,
@@ -291,7 +290,7 @@ export const orderService = {
               quantity: item.quantity,
               unitPrice: Number(item.unitPrice),
               totalPrice: Number(item.unitPrice) * item.quantity,
-              taxAmount: Math.round(Number(item.unitPrice) * item.quantity * taxRate * 100) / 100,
+              taxAmount: 0,
               discountAmount: 0,
             })),
           },

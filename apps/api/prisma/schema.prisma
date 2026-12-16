@@ -158,8 +158,7 @@ model Session {
   @@map("sessions")
 }
 
-// Legacy storage is kept to preserve existing records. Registration and login
-// do not use email verification; no API routes issue or consume these tokens.
+// Verification tokens are SHA-256 hashed and deleted when consumed.
 model EmailVerificationToken {
   id        String   @id @default(uuid())
   userId    String   @unique @db.VarChar(36)

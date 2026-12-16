@@ -128,7 +128,7 @@ export function Account() {
                 <UserRound className="h-9 w-9" aria-hidden="true" />
               </div>
               <div>
-                <p className="flex items-center gap-2 text-sm text-white/80"><CircleCheck className="h-4 w-4" /> Your ShopHub account</p>
+                <p className="flex items-center gap-2 text-sm text-white/80"><CircleCheck className="h-4 w-4" /> Your Doomsday account</p>
                 <h1 className="mt-1 text-3xl font-bold">Hi, {form.firstName || user?.firstName || 'there'}!</h1>
                 <p className="mt-1 text-sm text-white/85">Manage your profile and get to your shopping shortcuts.</p>
               </div>

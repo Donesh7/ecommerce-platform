@@ -349,10 +349,9 @@ export const cartService = {
     const cart = await this.getOrCreateCart(userId, sessionId);
 
     const subtotal = Number(cart.subtotal);
-    const taxRate = 0.08; // 8% tax
-    const estimatedTax = Math.round(subtotal * taxRate * 100) / 100;
+    const estimatedTax = 0;
     const estimatedShipping = subtotal >= 100 ? 0 : 9.99;
-    const estimatedTotal = subtotal + estimatedTax + estimatedShipping;
+    const estimatedTotal = subtotal + estimatedShipping;
 
     return {
       subtotal,
@@ -360,7 +359,7 @@ export const cartService = {
       estimatedTax,
       estimatedShipping,
       estimatedTotal,
-      currency: 'USD',
+      currency: 'INR',
     };
   },
 

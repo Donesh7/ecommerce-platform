@@ -6,6 +6,8 @@ import { TrashIcon } from './Icons';
 import { useToast } from './Toast';
 import { Button } from './ui/Button';
 import { useNavigate } from 'react-router-dom';
+import { formatPrice } from '../utils/currency';
+import { ProductImage } from './ProductImage';
 
 interface CartItemProps {
   item: any;
@@ -17,10 +19,6 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
   const [busy, setBusy] = useState(false);
   const { showToast } = useToast();
   const navigate = useNavigate();
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(price));
-  };
-
   const updateQuantity = async (quantity: number) => {
     setBusy(true);
     try {
@@ -46,13 +44,7 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
   return (
     <div className="px-6 py-6 flex gap-4">
       <Link to={`/products/${item.product.id}`} className="relative w-24 h-24 flex-shrink-0 rounded-lg overflow-hidden bg-secondary-50">
-        {item.product.images?.[0] && (
-          <img
-            src={item.product.images[0].url}
-            alt={item.product.images[0].altText || item.product.name}
-            className="w-full h-full object-cover"
-          />
-        )}
+        <ProductImage src={item.product.images?.[0]?.url} alt={item.product.images?.[0]?.altText || item.product.name} className="w-full h-full object-cover" />
       </Link>
 
       <div className="flex-1 min-w-0">

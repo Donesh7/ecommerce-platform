@@ -292,6 +292,8 @@ const anonymousAuthRoutes = new Set([
   '/api/v1/auth/google',
   '/api/v1/auth/forgot-password',
   '/api/v1/auth/reset-password',
+  '/api/v1/auth/verify-email',
+  '/api/v1/auth/resend-verification',
 ]);
 
 export function csrfProtection(req: Request, res: Response, next: NextFunction): void {

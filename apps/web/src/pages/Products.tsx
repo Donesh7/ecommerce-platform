@@ -9,6 +9,8 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { Modal } from '../components/ui/Modal';
+import { formatPrice } from '../utils/currency';
+import { ProductImage } from '../components/ProductImage';
 
 const SORT_OPTIONS = [
   { value: 'createdAt-desc', label: 'Newest' },
@@ -20,12 +22,12 @@ const SORT_OPTIONS = [
 ];
 
 const PRICE_RANGES = [
-  { label: 'Under $25', min: 0, max: 25 },
-  { label: '$25 - $50', min: 25, max: 50 },
-  { label: '$50 - $100', min: 50, max: 100 },
-  { label: '$100 - $250', min: 100, max: 250 },
-  { label: '$250 - $500', min: 250, max: 500 },
-  { label: 'Over $500', min: 500, max: null },
+  { label: 'Under ₹25', min: 0, max: 25 },
+  { label: '₹25 - ₹50', min: 25, max: 50 },
+  { label: '₹50 - ₹100', min: 50, max: 100 },
+  { label: '₹100 - ₹250', min: 100, max: 250 },
+  { label: '₹250 - ₹500', min: 250, max: 500 },
+  { label: 'Over ₹500', min: 500, max: null },
 ];
 
 export function Products() {
@@ -208,11 +210,11 @@ export function Products() {
       </div>
 
       {/* Sidebar Filters (Desktop) */}
-      <div className="hidden lg:block">
+      <div>
         <div className="container-custom pt-6">
           <div className="flex gap-8">
             {/* Filters Sidebar */}
-            <aside className="w-64 flex-shrink-0">
+            <aside className="hidden lg:block w-64 flex-shrink-0">
               <div className="sticky top-24 space-y-6">
                 {/* Category Filter */}
                 <div>
@@ -316,7 +318,7 @@ export function Products() {
                     )}
                     {(priceRange.min !== undefined || priceRange.max !== undefined) && (
                       <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border border-secondary-200 rounded-full text-sm">
-                        <span>{priceRange.min !== undefined ? `$${priceRange.min}` : '$0'}–{priceRange.max !== undefined ? `$${priceRange.max}` : 'any'}</span>
+                        <span>{priceRange.min !== undefined ? formatPrice(priceRange.min) : formatPrice(0)}–{priceRange.max !== undefined ? formatPrice(priceRange.max) : 'any'}</span>
                         <button onClick={() => selectPriceRange({})} className="text-secondary-500 hover:text-secondary-700">
                           <X className="w-3 h-3" />
                         </button>
@@ -513,14 +515,7 @@ function ProductCard({ product }: { product: any }) {
   return (
     <Link to={`/products/${product.id}`} className="card-hover group">
       <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary-50">
-        {product.images[0] && (
-          <img
-            src={product.images[0].url}
-            alt={product.images[0].altText || product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
-        )}
+        <ProductImage src={product.images?.[0]?.url} alt={product.images?.[0]?.altText || product.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
         {product.compareAtPrice && (
           <span className="absolute top-3 left-3 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">
             -{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)}%
@@ -538,9 +533,9 @@ function ProductCard({ product }: { product: any }) {
         <p className="text-xs font-medium text-primary-600 uppercase tracking-wide mb-1">{product.category?.name}</p>
         <h3 className="font-semibold text-secondary-900 line-clamp-1 mb-2 group-hover:text-primary-600 transition-colors">{product.name}</h3>
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold text-secondary-900">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(product.price))}</span>
+          <span className="text-lg font-bold text-secondary-900">{formatPrice(product.price)}</span>
           {product.compareAtPrice && (
-            <span className="text-sm text-secondary-400 line-through">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(product.compareAtPrice))}</span>
+            <span className="text-sm text-secondary-400 line-through">{formatPrice(product.compareAtPrice)}</span>
           )}
         </div>
       </div>
@@ -553,14 +548,7 @@ function ProductListCard({ product }: { product: any }) {
   return (
     <Link to={`/products/${product.id}`} className="card-hover flex gap-4 p-4 group">
       <div className="relative w-32 h-32 flex-shrink-0 rounded-lg overflow-hidden bg-secondary-50">
-        {product.images[0] && (
-          <img
-            src={product.images[0].url}
-            alt={product.images[0].altText || product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
-        )}
+        <ProductImage src={product.images?.[0]?.url} alt={product.images?.[0]?.altText || product.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
         {product.compareAtPrice && (
           <span className="absolute top-2 left-2 bg-red-500 text-white text-xs font-medium px-1.5 py-0.5 rounded">
             -{Math.round((1 - Number(product.price) / Number(product.compareAtPrice)) * 100)}%
@@ -571,9 +559,9 @@ function ProductListCard({ product }: { product: any }) {
         <p className="text-xs font-medium text-primary-600 uppercase tracking-wide mb-1">{product.category?.name}</p>
         <h3 className="font-semibold text-secondary-900 line-clamp-1 mb-2 group-hover:text-primary-600 transition-colors">{product.name}</h3>
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold text-secondary-900">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(product.price))}</span>
+          <span className="text-lg font-bold text-secondary-900">{formatPrice(product.price)}</span>
           {product.compareAtPrice && (
-            <span className="text-sm text-secondary-400 line-through">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(product.compareAtPrice))}</span>
+            <span className="text-sm text-secondary-400 line-through">{formatPrice(product.compareAtPrice)}</span>
           )}
         </div>
       </div>

@@ -52,6 +52,10 @@ const envSchema = z.object({
   SMTP_SECURE: environmentBoolean.default(false),
   EMAIL_FROM: z.string().email().default('noreply@example.com'),
 
+  // Hugging Face Inference Providers chatbot
+  HF_TOKEN: z.string().optional(),
+  HF_MODEL: z.string().min(1).default('Qwen/Qwen3-14B'),
+
   // Local payment interface
   MOCK_PAYMENT_ENABLED: environmentBoolean.default(true),
 
@@ -310,6 +314,15 @@ export const config = {
     };
   },
 
+  get chatbot() {
+    const c = getConfig();
+    return {
+      token: c.HF_TOKEN,
+      model: c.HF_MODEL,
+      enabled: Boolean(c.HF_TOKEN),
+    };
+  },
+
   get payment() {
     const c = getConfig();
     return {
@@ -532,8 +545,8 @@ export const CONSTANTS = {
 
   // Default Values
   DEFAULTS: {
-    CURRENCY: 'USD' as const,
-    TAX_RATE: 0.08, // 8%
+    CURRENCY: 'INR' as const,
+    TAX_RATE: 0,
     SHIPPING_FREE_THRESHOLD: 100,
     LOW_STOCK_THRESHOLD: 10,
     CART_EXPIRY_DAYS: 30,
@@ -569,8 +582,8 @@ export function hasPermission(userRole: string, permission: string): boolean {
   return permissions.includes(permission) || userRole === CONSTANTS.ROLES.SUPER_ADMIN;
 }
 
-export function formatCurrency(amount: number, currency: string = 'USD'): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatCurrency(amount: number, currency: string = 'INR'): string {
+  return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency,
     minimumFractionDigits: 2,

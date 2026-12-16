@@ -9,6 +9,8 @@ import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { Modal } from './ui/Modal';
 import { apiClient } from '../services/api';
+import { formatPrice } from '../utils/currency';
+import { ProductImage } from './ProductImage';
 
 export function Header() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -78,7 +80,7 @@ export function Header() {
           <div className="flex items-center gap-4 text-sm text-secondary-600">
             <span className="flex items-center gap-1">
               <span className="text-primary-600">🚚</span>
-              Free shipping on orders over $100
+              Free shipping on orders over {formatPrice(100)}
             </span>
             <span className="flex items-center gap-1">
               <span className="text-primary-600">🔄</span>
@@ -111,7 +113,7 @@ export function Header() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v18a2 2 0 002 2h12a2 2 0 002-2v-5" />
                 </svg>
               </div>
-              <span className="text-xl font-bold text-secondary-900 hidden sm:block">ShopHub</span>
+              <span className="text-xl font-bold text-secondary-900 hidden sm:block">Doomsday</span>
             </Link>
 
             {/* Search Bar */}
@@ -454,19 +456,13 @@ export function Header() {
                 {cart?.items.map(item => (
                   <div key={item.id} className="flex gap-3">
                     <Link to={`/products/${item.product.id}`} className="relative w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-secondary-50">
-                      {item.product.images?.[0] && (
-                        <img
-                          src={item.product.images[0].url}
-                          alt={item.product.images[0].altText || item.product.name}
-                          className="w-full h-full object-cover"
-                        />
-                      )}
+                      <ProductImage src={item.product.images?.[0]?.url} alt={item.product.images?.[0]?.altText || item.product.name} className="w-full h-full object-cover" />
                     </Link>
                     <div className="flex-1 min-w-0">
                       <Link to={`/products/${item.product.id}`} className="font-medium text-sm text-secondary-900 hover:text-primary-600 line-clamp-2 block mb-1">
                         {item.product.name}
                       </Link>
-                      <p className="text-sm text-secondary-500">${Number(item.unitPrice).toFixed(2)}</p>
+                      <p className="text-sm text-secondary-500">{formatPrice(item.unitPrice)}</p>
                       <div className="flex items-center gap-2 mt-2">
                         <button
                           onClick={() => item.quantity > 1 && updateQuantity(item.product.id, item.quantity - 1)}
@@ -493,7 +489,7 @@ export function Header() {
                           Remove
                         </button>
                       </div>
-                      <p className="text-sm font-semibold text-secondary-900 mt-1">${(Number(item.unitPrice) * item.quantity).toFixed(2)}</p>
+                      <p className="text-sm font-semibold text-secondary-900 mt-1">{formatPrice(Number(item.unitPrice) * item.quantity)}</p>
                     </div>
                   </div>
                 ))}
@@ -504,21 +500,17 @@ export function Header() {
             <div className="border-t border-secondary-200 p-4 space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-secondary-600">Subtotal</span>
-                <span className="font-medium text-secondary-900">${cart?.subtotal ? Number(cart.subtotal).toFixed(2) : '0.00'}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-secondary-600">Estimated Tax</span>
-                <span className="font-medium text-secondary-900">${((cart?.subtotal ? Number(cart.subtotal) : 0) * 0.08).toFixed(2)}</span>
+                <span className="font-medium text-secondary-900">{formatPrice(cart?.subtotal ? Number(cart.subtotal) : 0)}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-secondary-600">Shipping</span>
                 <span className="font-medium text-secondary-900">
-                  {(cart?.subtotal ? Number(cart.subtotal) : 0) >= 100 ? 'FREE' : '$9.99'}
+                  {(cart?.subtotal ? Number(cart.subtotal) : 0) >= 100 ? 'FREE' : formatPrice(9.99)}
                 </span>
               </div>
               <div className="flex justify-between text-base font-semibold border-t border-secondary-200 pt-2">
                 <span>Total</span>
-                <span>${(((cart?.subtotal ? Number(cart.subtotal) : 0) * 1.08) + ((cart?.subtotal ? Number(cart.subtotal) : 0) >= 100 ? 0 : 9.99)).toFixed(2)}</span>
+                <span>{formatPrice((cart?.subtotal ? Number(cart.subtotal) : 0) + ((cart?.subtotal ? Number(cart.subtotal) : 0) >= 100 ? 0 : 9.99))}</span>
               </div>
               <Link to={isAuthenticated ? '/checkout' : '/login?redirect=%2Fcheckout'} className="btn-primary w-full justify-center py-3" onClick={() => setCartDrawerOpen(false)}>
                 Proceed to Checkout
@@ -551,10 +543,10 @@ function SearchSuggestions({
       {!searching && suggestions.map(product => (
         <Link key={product.id} to={`/products/${product.id}`} onClick={onSelect} className="flex items-center gap-3 px-4 py-3 hover:bg-secondary-50">
           <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-secondary-100">
-            {product.images?.[0]?.url && <img src={product.images[0].url} alt="" className="h-full w-full object-cover" />}
+            <ProductImage src={product.images?.[0]?.url} alt={product.name} className="h-full w-full object-cover" />
           </div>
           <span className="min-w-0 flex-1 truncate text-sm font-medium text-secondary-800">{product.name}</span>
-          <span className="text-sm text-secondary-600">${Number(product.price).toFixed(2)}</span>
+          <span className="text-sm text-secondary-600">{formatPrice(product.price)}</span>
         </Link>
       ))}
     </div>

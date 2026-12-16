@@ -75,7 +75,7 @@ export function Login() {
     setLoading(true);
     try {
       await loginWithGoogle(credential);
-      showToast({ type: 'success', title: 'Signed in with Google', message: 'Welcome to ShopHub!' });
+      showToast({ type: 'success', title: 'Signed in with Google', message: 'Welcome to Doomsday!' });
       navigate(redirect, { replace: true });
     } finally {
       setLoading(false);
@@ -93,7 +93,7 @@ export function Login() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a2 2 0 00-2-2H6a2 2 0 00-2 2v18a2 2 0 002 2h12a2 2 0 002-2v-5" />
               </svg>
             </div>
-            <span className="text-2xl font-bold text-secondary-900">ShopHub</span>
+            <span className="text-2xl font-bold text-secondary-900">Doomsday</span>
           </Link>
           <h1 className="heading-3">Welcome back</h1>
           <p className="text-secondary-600 mt-2">Sign in to your account to continue shopping</p>

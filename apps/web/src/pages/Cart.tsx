@@ -11,6 +11,7 @@ import { Modal } from '../components/ui/Modal';
 import { CartItem } from '../components/CartItem';
 import { EmptyCartIcon } from '../components/EmptyCartIcon';
 import { useAuth } from '../context/AuthContext';
+import { formatPrice } from '../utils/currency';
 
 export function Cart() {
   const { cart, loading, loadError, fetchCart, itemCount, subtotal, updateQuantity, removeFromCart, clearCart, applyCoupon, removeCoupon } = useCart();
@@ -21,13 +22,6 @@ export function Cart() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
-
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(Number(price));
-  };
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -173,10 +167,6 @@ export function Cart() {
               <dd className="font-medium text-secondary-900">{formatPrice(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-secondary-600">Estimated Tax (8%)</dt>
-              <dd className="font-medium text-secondary-900">{formatPrice(subtotal * 0.08)}</dd>
-            </div>
-            <div className="flex justify-between">
               <dt className="text-secondary-600">Shipping</dt>
               <dd className="font-medium text-secondary-900">
                 {subtotal >= 100 ? (
@@ -217,7 +207,7 @@ export function Cart() {
               <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16V6a1 1 0 011-1h2a1 1 0 011 1v15a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1h2" />
               </svg>
-              <span>Free shipping over $100</span>
+              <span>Free shipping over {formatPrice(100)}</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-secondary-600">
               <svg className="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

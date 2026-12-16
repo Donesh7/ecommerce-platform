@@ -6,6 +6,8 @@ import { ArrowRight, Star, Truck, Shield, RotateCcw, Tag, Zap, Package, Bell } f
 import { apiClient } from '../services/api';
 import { Product } from '@ecommerce/shared-types';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
+import { formatPrice } from '../utils/currency';
+import { ProductImage } from '../components/ProductImage';
 
 export function Home() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
@@ -38,15 +40,8 @@ export function Home() {
     fetchData();
   }, []);
 
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(Number(price));
-  };
-
   const features = [
-    { icon: Truck, title: 'Free Shipping', desc: 'On orders over $100' },
+    { icon: Truck, title: 'Free Shipping', desc: 'On orders over ₹100' },
     { icon: Shield, title: 'Account Checkout', desc: 'Your cart and saved addresses' },
     { icon: RotateCcw, title: 'Easy Returns', desc: '30-day return policy' },
     { icon: Bell, title: 'Order Updates', desc: 'Updates in your account' },
@@ -117,13 +112,7 @@ export function Home() {
                   style={{ animationDelay: `${300 + index * 100}ms` }}
                 >
                   <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary-50">
-                    {product.images[0] && (
-                      <img
-                        src={product.images[0].url}
-                        alt={product.images[0].altText || product.name}
-                        className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                      />
-                    )}
+                    <ProductImage src={product.images[0]?.url} alt={product.images[0]?.altText || product.name} className="w-full h-full object-cover transition-transform duration-300 hover:scale-105" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                   </div>
                   <div className="p-4">
@@ -271,23 +260,11 @@ export function Home() {
 
 // Product Card Component
 function ProductCard({ product }: { product: any }) {
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(Number(price));
-  };
-
   return (
     <Link to={`/products/${product.id}`} className="card-hover group">
       <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary-50">
         {product.images[0] && (
-          <img
-            src={product.images[0].url}
-            alt={product.images[0].altText || product.name}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
+          <ProductImage src={product.images[0]?.url} alt={product.images[0]?.altText || product.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
         )}
         {product.compareAtPrice && (
           <span className="absolute top-3 left-3 bg-red-500 text-white text-xs font-medium px-2 py-1 rounded">

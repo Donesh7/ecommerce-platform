@@ -1,10 +1,11 @@
 // Main App Component with Routing
 
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
+import { ChatWidget } from './components/ChatWidget';
 // import { CartDrawer } from './components/CartDrawer';
 // import { ToastContainer } from './components/Toast';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -21,6 +22,7 @@ const Login = lazy(() => import('./pages/auth/Login').then(m => ({ default: m.Lo
 const Register = lazy(() => import('./pages/auth/Register').then(m => ({ default: m.Register })));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword').then(m => ({ default: m.ResetPassword })));
+const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail').then(m => ({ default: m.VerifyEmail })));
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })));
 const Wishlist = lazy(() => import('./pages/Wishlist').then(m => ({ default: m.Wishlist })));
 const Orders = lazy(() => import('./pages/Orders').then(m => ({ default: m.Orders })));
@@ -52,6 +54,17 @@ function LoadingFallback() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  const selectedCategory = new URLSearchParams(search).get('category');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname, selectedCategory]);
+
+  return null;
+}
+
 function App() {
   const { loading: authLoading } = useAuth();
 
@@ -61,6 +74,7 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <ScrollToTop />
       <Suspense fallback={<LoadingFallback />}>
         <Header />
         <main className="flex-1">
@@ -77,6 +91,7 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
 
             {/* Protected Customer Routes */}
             <Route element={<ProtectedRoute><Checkout /></ProtectedRoute>} path="/checkout" />
@@ -102,6 +117,7 @@ function App() {
           </Routes>
         </main>
         <Footer />
+        <ChatWidget />
       </Suspense>
       {/* <CartDrawer />
       <ToastContainer /> */}

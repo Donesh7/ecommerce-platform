@@ -13,6 +13,8 @@ import { Input } from '../components/ui/Input';
 import { LoadingSpinner } from '../components/ui/LoadingSpinner';
 import { Modal } from '../components/ui/Modal';
 import { LOCATION_COUNTRIES, LOCATION_DATA } from '../data/locations';
+import { formatPrice } from '../utils/currency';
+import { ProductImage } from '../components/ProductImage';
 
 const PAYMENT_METHODS = [
   { id: 'razorpay', label: 'Razorpay', icon: CreditCardIcon, description: 'Razorpay payment interface' },
@@ -175,8 +177,7 @@ export function Checkout() {
   useEffect(() => {
     if (buyNowProductId) {
       const shippingAmount = checkoutSubtotal >= 100 ? 0 : 9.99;
-      const taxAmount = Math.round(checkoutSubtotal * 0.08 * 100) / 100;
-      setSummary({ subtotal: checkoutSubtotal, tax: taxAmount, shipping: shippingAmount, discount: 0, total: checkoutSubtotal + taxAmount + shippingAmount });
+      setSummary({ subtotal: checkoutSubtotal, tax: 0, shipping: shippingAmount, discount: 0, total: checkoutSubtotal + shippingAmount });
       setCouponCode('');
       setCouponSuccess(null);
       setCouponError(null);
@@ -184,13 +185,6 @@ export function Checkout() {
     }
     fetchSummary();
   }, [buyNowProductId, checkoutSubtotal, fetchSummary]);
-
-  const formatPrice = (price: number | string) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(Number(price));
-  };
 
   const handleNextStep = () => {
     if (currentStep === 0 && (addressesLoading || !shippingAddress)) {
@@ -513,7 +507,7 @@ export function Checkout() {
                   <div className="flex flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-slate-950 via-slate-900 to-primary-950 px-6 py-5 text-white">
                     <div className="flex items-center gap-3">
                       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15"><WalletCards className="h-6 w-6" /></div>
-                      <div><p className="text-xs font-medium uppercase tracking-[0.16em] text-white/60">ShopHub checkout</p><p className="mt-0.5 font-semibold">Payment portal</p></div>
+                      <div><p className="text-xs font-medium uppercase tracking-[0.16em] text-white/60">Doomsday checkout</p><p className="mt-0.5 font-semibold">Payment portal</p></div>
                     </div>
                     <div className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-200">Encrypted session</div>
                   </div>
@@ -541,7 +535,6 @@ export function Checkout() {
                       <h3 className="font-semibold text-secondary-900">Order overview</h3>
                       <div className="mt-4 space-y-3 text-sm">
                         <div className="flex justify-between gap-3"><span className="text-secondary-600">Items ({checkoutItemCount})</span><span className="font-medium text-secondary-900">{formatPrice(summary.subtotal || checkoutSubtotal)}</span></div>
-                        <div className="flex justify-between gap-3"><span className="text-secondary-600">Estimated tax</span><span className="font-medium text-secondary-900">{formatPrice(summary.tax || checkoutSubtotal * 0.08)}</span></div>
                         <div className="flex justify-between gap-3"><span className="text-secondary-600">Shipping</span><span className="font-medium text-secondary-900">{(summary.shipping || (checkoutSubtotal >= 100 ? 0 : 9.99)) === 0 ? 'Free' : formatPrice(summary.shipping || 9.99)}</span></div>
                       </div>
                       <div className="my-5 border-t border-secondary-200" />
@@ -574,14 +567,14 @@ export function Checkout() {
                       <div key={item.id} className="px-6 py-4 flex gap-4">
                         <Link to={`/products/${item.product.id}`} className="relative w-16 h-16 flex-shrink-0 rounded-lg overflow-hidden bg-secondary-50">
                           {item.product.images[0] && (
-                            <img src={item.product.images[0].url} alt={item.product.name} className="w-full h-full object-cover" />
+                            <ProductImage src={item.product.images[0].url} alt={item.product.name} className="w-full h-full object-cover" />
                           )}
                         </Link>
                         <div className="flex-1 min-w-0">
                           <Link to={`/products/${item.product.id}`} className="font-medium text-sm text-secondary-900 hover:text-primary-600">{item.product.name}</Link>
-                          <p className="text-sm text-secondary-500">${Number(item.unitPrice).toFixed(2)} x {item.quantity}</p>
+                          <p className="text-sm text-secondary-500">{formatPrice(item.unitPrice)} x {item.quantity}</p>
                         </div>
-                        <span className="font-semibold text-secondary-900">${(Number(item.unitPrice) * item.quantity).toFixed(2)}</span>
+                        <span className="font-semibold text-secondary-900">{formatPrice(Number(item.unitPrice) * item.quantity)}</span>
                       </div>
                     ))}
                   </div>
@@ -648,10 +641,6 @@ export function Checkout() {
                   <dd className="font-medium text-secondary-900">{formatPrice(summary.subtotal || checkoutSubtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-secondary-600">Estimated Tax (8%)</dt>
-                  <dd className="font-medium text-secondary-900">{formatPrice(summary.tax || checkoutSubtotal * 0.08)}</dd>
-                </div>
-                <div className="flex justify-between">
                   <dt className="text-secondary-600">Shipping</dt>
                   <dd className="font-medium text-secondary-900">
                     {(summary.shipping || (checkoutSubtotal >= 100 ? 0 : 9.99)) === 0 ? (
@@ -664,7 +653,7 @@ export function Checkout() {
                 {couponSuccess && (
                   <div className="flex justify-between text-green-600">
                     <dt>Discount</dt>
-                    <dd className="font-medium">-{formatPrice(Math.abs((summary.subtotal || checkoutSubtotal) + (summary.tax || (checkoutSubtotal * 0.08)) + (summary.shipping || (checkoutSubtotal >= 100 ? 0 : 9.99)) - (summary.total || total(checkoutSubtotal))))}</dd>
+                    <dd className="font-medium">-{formatPrice(Math.abs((summary.subtotal || checkoutSubtotal) + (summary.shipping || (checkoutSubtotal >= 100 ? 0 : 9.99)) - (summary.total || total(checkoutSubtotal))))}</dd>
                   </div>
                 )}
               </dl>
@@ -711,7 +700,7 @@ export function Checkout() {
                 </div>
                 <div className="flex items-center gap-2 text-sm text-secondary-600">
                   <Truck className="w-5 h-5 text-primary-600" />
-                  <span>Free shipping over $100</span>
+                  <span>Free shipping over {formatPrice(100)}</span>
                 </div>
               </div>
             </div>
@@ -783,6 +772,5 @@ export function Checkout() {
   );
 }
 
-const tax = (subtotal: number) => subtotal * 0.08;
 const shipping = (subtotal: number) => subtotal >= 100 ? 0 : 9.99;
-const total = (subtotal: number) => subtotal + tax(subtotal) + shipping(subtotal);
+const total = (subtotal: number) => subtotal + shipping(subtotal);
