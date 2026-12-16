@@ -17,7 +17,7 @@ const imageSets: Record<string, string[]> = {
   clothing: ['photo-1521572163474-6864f9cf17ab','photo-1542272604-787c3835535d','photo-1483985988355-763728e1935b','photo-1529139574466-a303027c1d8b','photo-1551488831-00ddcb6c6bd3','photo-1434389677669-e08b4cac3105','photo-1598033129183-c4f50c736f10','photo-1576566588028-4147f3842f27','photo-1551028719-00167b16eac5','photo-1544441893-675973e31985'],
   'home-garden': ['photo-1495474472287-4d71bcdd2085','photo-1507473885765-e6ed057f782c','photo-1616486338812-3dadae4b4ace','photo-1556911220-bff31c812dba','photo-1586023492125-27b2c045efd7','photo-1494438639946-1ebd1d20bf85','photo-1600210492486-724fe5c67fb0','photo-1618221195710-dd6b41faaea6','photo-1555041469-a586c61ea9bc','photo-1600585154340-be6161a56a0c'],
   'sports-outdoors': ['photo-1601925260368-ae2f83cf8b7f','photo-1542291026-7eec264c27ff','photo-1461896836934-ffe607ba8211','photo-1538805060514-97d9cc17730c','photo-1517836357463-d25dfeac3438','photo-1518611012118-696072aa579a','photo-1571019613454-1cb2f99b2d8b','photo-1546483875-ad9014c88eba','photo-1530549387789-4c1017266635','photo-1552674605-db6ffd4facb5'],
-  books: ['photo-1544947950-fa07a98d237f','photo-1512820790803-83ca734da794','photo-1507842217343-583bb7270b66','photo-1519682337058-a94d519337bc','photo-1543002588-bfa74002ed7e','photo-1516979187457-637abb4f9353','photo-1511108529469-5e98a4e5b34e','photo-1517842645767-c639042777db','photo-1541961017774-22349e4a1262','photo-1455390582262-044c0000'],
+  books: ['photo-1544947950-fa07a98d237f','photo-1512820790803-83ca734da794','photo-1507842217343-583bb7270b66','photo-1519682337058-a94d519337bc','photo-1543002588-bfa74002ed7e','photo-1516979187457-637abb4f9353','photo-1511108529469-5e98a4e5b34e','photo-1517842645767-c639042777db','photo-1507842217343-583bb7270b66','photo-1544947950-fa07a98d237f'],
   beauty: ['photo-1608248543803-ba4f8c70ae0b','photo-1596462502278-27bfdc403348','photo-1556229010-6c3f2c9ca5f8','photo-1601049541289-9b1b7bbbfe19','photo-1571781926291-c477ebfd024b','photo-1608571423902-eed4a5ad8108','photo-1598440947619-2c35fc9aa908','photo-1611930022073-b7a4ba5fcccd','photo-1596755389378-c31d21fd1273','photo-1612817288484-6f916006741a'],
 };
 
@@ -29,6 +29,74 @@ const nameSets: Record<string, string[]> = {
   books: ['The Creative Habit','A Garden for Everyone','Everyday Cooking','The Long Way Home','Mindful Minutes','The Hidden Library','Small Things Bright','A Better Tomorrow','Stories by the Sea','The Quiet Adventure'],
   beauty: ['Daily Skincare Set','Hydrating Face Serum','Gentle Cleanser','Mineral Sunscreen','Nourishing Hair Oil','Matte Lip Color','Overnight Moisturizer','Vitamin C Cream','Body Care Collection','Soft Glow Palette'],
 };
+
+// Keep generated catalog photos aligned with the product type in nameSets.
+// Suffix variants (2, 3, ...) intentionally reuse their base product's image.
+const productImagesByName: Record<string, string> = {
+  'Wireless Earbuds': 'photo-1640901821270-6e9c47fbdc07',
+  'Smart Watch': 'photo-1624096104992-9b4fa3a279dd',
+  'Bluetooth Speaker': 'photo-1589003077984-894e133dabab',
+  'Tablet': 'photo-1598327105666-5b89351aff97',
+  'Gaming Headset': 'photo-1583394838336-acd977736f90',
+  'Portable Charger': 'photo-1564286027156-9ad736dfbbbb',
+  '4K Monitor': 'photo-1526738549149-8e07eca6c147',
+  'Mechanical Keyboard': 'photo-1520092352425-9699926a9b0b',
+  'Wireless Mouse': 'photo-1707592691247-5c3a1c7ba0e3',
+  'Smart Home Hub': 'photo-1589003077984-894e133dabab',
+  'Classic Cotton Tee': 'photo-1521572163474-6864f9cf17ab',
+  'Slim Denim Jeans': 'photo-1542272604-787c3835535d',
+  'Casual Hoodie': 'photo-1556821840-3a63f95609a7',
+  'Linen Shirt': 'photo-1598033129183-c4f50c736f10',
+  'Everyday Sneakers': 'photo-1542291026-7eec264c27ff',
+  'Lightweight Jacket': 'photo-1551028719-00167b16eac5',
+  'Knit Sweater': 'photo-1576566588028-4147f3842f27',
+  'Relaxed Chinos': 'photo-1473966968600-fa801b869a1a',
+  'Summer Dress': 'photo-1595777457583-95e059d581b8',
+  'Canvas Backpack': 'photo-1553062407-98eeb64c6a62',
+  'Ceramic Coffee Set': 'photo-1495474472287-4d71bcdd2085',
+  'Modern Table Lamp': 'photo-1507473885765-e6ed057f782c',
+  'Cotton Throw Blanket': 'photo-1600369671236-e74521d4b6ad',
+  'Indoor Planter': 'photo-1485955900006-10f4d324d411',
+  'Storage Basket Set': 'photo-1595428774223-ef52624120d2',
+  'Wall Art Print': 'photo-1579783902614-a3fb3927b6a5',
+  'Dining Chair': 'photo-1503602642458-232111445657',
+  'Kitchen Organizer': 'photo-1556911220-bff31c812dba',
+  'Scented Candle Set': 'photo-1603006905003-be475563bc59',
+  'Garden Tool Kit': 'photo-1416879595882-3373a0480b5b',
+  'Performance Yoga Mat': 'photo-1601925260368-ae2f83cf8b7f',
+  'Trail Running Shoes': 'photo-1542291026-7eec264c27ff',
+  'Insulated Water Bottle': 'photo-1602143407151-7111542de6e8',
+  'Resistance Bands': 'photo-1518611012118-696072aa579a',
+  'Training Gloves': 'photo-1583473848882-f9a5bc7fd2ee',
+  'Camping Lantern': 'photo-1504851149312-7a075b496cc7',
+  'Hiking Backpack': 'photo-1553062407-98eeb64c6a62',
+  'Jump Rope': 'photo-1599058917212-d750089bc07',
+  'Foam Roller': 'photo-1518611012118-696072aa579a',
+  'Cycling Helmet': 'photo-1695808403966-ac780a4c2901',
+  'The Creative Habit': 'photo-1544947950-fa07a98d237f',
+  'A Garden for Everyone': 'photo-1512820790803-83ca734da794',
+  'Everyday Cooking': 'photo-1543002588-bfa74002ed7e',
+  'The Long Way Home': 'photo-1519682337058-a94d519337bc',
+  'Mindful Minutes': 'photo-1517842645767-c639042777db',
+  'The Hidden Library': 'photo-1516979187457-637abb4f9353',
+  'Small Things Bright': 'photo-1511108529469-5e98a4e5b34e',
+  'A Better Tomorrow': 'photo-1544947950-fa07a98d237f',
+  'Stories by the Sea': 'photo-1507842217343-583bb7270b66',
+  'The Quiet Adventure': 'photo-1544947950-fa07a98d237f',
+  'Daily Skincare Set': 'photo-1608248543803-ba4f8c70ae0b',
+  'Hydrating Face Serum': 'photo-1601049541289-9b1b7bbbfe19',
+  'Gentle Cleanser': 'photo-1556229010-6c3f2c9ca5f8',
+  'Mineral Sunscreen': 'photo-1612817288484-6f916006741a',
+  'Nourishing Hair Oil': 'photo-1608571423902-eed4a5ad8108',
+  'Matte Lip Color': 'photo-1596462502278-27bfdc403348',
+  'Overnight Moisturizer': 'photo-1571781926291-c477ebfd024b',
+  'Vitamin C Cream': 'photo-1611930022073-b7a4ba5fcccd',
+  'Body Care Collection': 'photo-1598440947619-2c35fc9aa908',
+  'Soft Glow Palette': 'photo-1596462502278-27bfdc403348',
+};
+
+const catalogImageUrl = (photoId: string, width = 900) =>
+  `https://images.unsplash.com/${photoId}?w=${width}&auto=format&fit=crop&q=80`;
 
 type CatalogItem = { sku: string; name: string; slug: string; category: string; price: number; image: string };
 
@@ -65,6 +133,15 @@ function requireSafeCatalogSeedConfiguration() {
 
 async function main() {
   requireSafeCatalogSeedConfiguration();
+  // Repair the previously truncated Unsplash ID already present in local catalog rows.
+  await prisma.productImage.updateMany({
+    where: { url: { contains: 'photo-1455390582262-044c0000' } },
+    data: { url: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=900&auto=format&fit=crop&q=80' },
+  });
+  await prisma.productImage.updateMany({
+    where: { url: { contains: 'photo-1541961017774-22349e4a1262' } },
+    data: { url: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=900&auto=format&fit=crop&q=80' },
+  });
   const categoryIds = new Map<string, string>();
 
   for (const category of categories) {
@@ -91,7 +168,7 @@ async function main() {
         slug,
         category: category.slug,
         price: Math.round((12 + ((index * 17) % 180) + Number.EPSILON) * 100) / 100,
-        image: `https://images.unsplash.com/${images[(index - 1) % images.length]}?w=900&auto=format&fit=crop&q=80`,
+        image: catalogImageUrl(productImagesByName[name] ?? images[(index - 1) % images.length]),
       });
     }
   }
@@ -117,6 +194,15 @@ async function main() {
         },
       });
       continue;
+    }
+
+    // Refresh only the primary photo owned by this seeded catalog row.
+    // Admin-uploaded or otherwise customized product images remain untouched.
+    if (existing.images.some(image => image.isPrimary && image.altText === item.name)) {
+      await prisma.productImage.updateMany({
+        where: { productId: existing.id, isPrimary: true, altText: item.name },
+        data: { url: item.image },
+      });
     }
 
     if (existing.images.length === 0) {
