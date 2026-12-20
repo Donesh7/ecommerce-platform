@@ -14,21 +14,21 @@ TiDB does not support MySQL full text indexes in every region. Catalog search us
 
 ## 2. Render API
 
-Connect the GitHub repository to a Render Blueprint using `render.yaml`. The blueprint uses a paid web service and a persistent disk for uploaded images. Review the plan and costs in Render before creating resources. Select a region near TiDB and Redis before creation.
+Connect the GitHub repository to a Render Blueprint using `render.yaml`. The blueprint uses free web and Key Value instances. Free web services sleep after inactivity and lose uploaded files on restart. Use external image URLs for durable catalog images. Select a region near TiDB and Redis before creation.
 
-Provision a Redis compatible instance and set `REDIS_URL` to its connection URL. Use TLS for public connections. Set the following environment variables in Render:
+The blueprint provisions a free Render Key Value instance and supplies `REDIS_URL`. Its data is lost on restart. Set the following environment variables in Render:
 
 - `DATABASE_URL`: TiDB Prisma connection string with strict TLS.
 - `APP_URL`: public Vercel origin, for example `https://ecommerce-web-bay-ten.vercel.app`.
 - `API_URL`: public Render service origin, without a path.
 - `CORS_ORIGIN`: exact Vercel origin, without a trailing slash.
 - `JWT_SECRET`, `JWT_REFRESH_SECRET`, `SESSION_SECRET`: separate random secrets. The blueprint generates values.
-- `UPLOAD_DIR=/var/data/uploads`: inside the disk mounted at `/var/data`.
+- `UPLOAD_DIR=/tmp/uploads`: temporary storage. Uploaded files are lost on restart or redeploy.
 - `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, `CORS_CREDENTIALS=true`: needed for the separate origins. Leave `COOKIE_DOMAIN` unset.
 - Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`, and `EMAIL_FROM` with your mail provider for verification and password recovery.
 - Set `HF_TOKEN` for the shopping assistant and optionally `HF_MODEL`. Set `GOOGLE_CLIENT_ID` if enabling Google sign in.
 
-The build installs the workspace, generates Prisma Client and compiles packages. The predeploy command runs `pnpm --filter=@ecommerce/api db:migrate:tidb` against the configured database. The start command runs the compiled API. Render supplies `PORT`; `/health` checks database and Redis connectivity.
+The build installs the workspace, generates Prisma Client and compiles packages. The start command runs the TiDB migrations before starting the compiled API because free services do not support predeploy commands. Render supplies `PORT`; `/health` checks database and Redis connectivity.
 
 After the first successful migration, use the Render shell to run `pnpm --filter=@ecommerce/api bootstrap:super-admin` with temporary `BOOTSTRAP_SUPER_ADMIN_CONFIRM=CREATE_INITIAL_SUPER_ADMIN`, `BOOTSTRAP_SUPER_ADMIN_EMAIL`, and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` environment variables. Use a unique password of at least 20 characters satisfying the application policy. Remove temporary variables afterward. Never use the destructive demo seed in production.
 

@@ -2,22 +2,17 @@ services:
   - type: web
     name: ecommerce-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter=@ecommerce/api db:generate && pnpm -r build
-    preDeployCommand: pnpm --filter=@ecommerce/api db:migrate:tidb
-    startCommand: pnpm --filter=@ecommerce/api start
+    startCommand: pnpm --filter=@ecommerce/api start:tidb
     healthCheckPath: /health
-    disk:
-      name: uploads
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: NODE_ENV
         value: production
       - key: UPLOAD_DIR
-        value: /var/data/uploads
+        value: /tmp/uploads
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAME_SITE
@@ -29,7 +24,10 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL
-        sync: false
+        fromService:
+          type: keyvalue
+          name: ecommerce-cache
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
@@ -42,3 +40,6 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
+  - type: keyvalue
+    name: ecommerce-cache
+    plan: free
