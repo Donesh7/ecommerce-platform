@@ -24,7 +24,8 @@
     "test:unit": "vitest run --reporter=verbose tests/unit",
     "test:integration": "INTEGRATION_TEST=true vitest run --no-file-parallelism --reporter=verbose tests/integration",
     "test:email-integration": "INTEGRATION_TEST=true PASSWORD_RESET_SMTP_TEST=true vitest run --no-file-parallelism --reporter=verbose tests/integration/auth.test.ts",
-    "test:e2e:server": "sh scripts/start-e2e-server.sh"
+    "test:e2e:server": "sh scripts/start-e2e-server.sh",
+    "db:migrate:tidb": "node scripts/sync-tidb-schema.cjs && prisma migrate deploy --schema prisma-tidb/schema.prisma"
   },
   "dependencies": {
     "@ecommerce/config": "workspace:*",

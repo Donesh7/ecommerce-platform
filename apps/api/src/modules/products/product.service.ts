@@ -7,20 +7,6 @@ import { eventEmitter, EVENTS } from '@ecommerce/infrastructure';
 import { NotFoundError, ValidationError, ConflictError } from '@ecommerce/shared-types';
 import { PaginatedResponse } from '@ecommerce/shared-types';
 
-const mysqlFullTextStopWords = new Set([
-  'a', 'about', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'com', 'de', 'en', 'for', 'from',
-  'how', 'i', 'in', 'is', 'it', 'la', 'of', 'on', 'or', 'that', 'the', 'this', 'to', 'was',
-  'what', 'when', 'where', 'who', 'will', 'with', 'und', 'www',
-]);
-
-function toMySqlFullTextQuery(value: string): string | undefined {
-  const terms = value.normalize('NFKC').match(/[\p{L}\p{N}]+/gu) || [];
-  const searchableTerms = [...new Set(terms.map(term => term.toLowerCase()))]
-    .filter(term => term.length >= 3 && !mysqlFullTextStopWords.has(term));
-  if (!searchableTerms.length) return undefined;
-  return searchableTerms.map(term => `+${term}*`).join(' ');
-}
-
 function buildProductSearchFilter(value: string, includeCategory: boolean): Prisma.ProductWhereInput {
   return {
     OR: [
@@ -198,75 +184,6 @@ export const productService = {
     sortOrder?: 'asc' | 'desc';
   }): Promise<PaginatedResponse<Product>> {
     const { page, limit, query, ...filters } = params;
-    const fullTextQuery = query ? toMySqlFullTextQuery(query) : undefined;
-
-    if (fullTextQuery && query) {
-      const conditions: Prisma.Sql[] = [
-        Prisma.sql`p.deletedAt IS NULL`,
-        Prisma.sql`p.status = ${ProductStatus.ACTIVE}`,
-        Prisma.sql`MATCH(p.name, p.shortDescription, p.description, p.sku) AGAINST (${fullTextQuery} IN BOOLEAN MODE)`,
-      ];
-      if (filters.categoryId) conditions.push(Prisma.sql`p.categoryId = ${filters.categoryId}`);
-      if (filters.minPrice !== undefined) conditions.push(Prisma.sql`p.price >= ${filters.minPrice}`);
-      if (filters.maxPrice !== undefined) conditions.push(Prisma.sql`p.price <= ${filters.maxPrice}`);
-      if (filters.inStock) {
-        conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM inventories i WHERE i.productId = p.id AND i.quantity > 0)`);
-      }
-      if (filters.tags?.length) {
-        conditions.push(Prisma.sql`(${Prisma.join(
-          filters.tags.map(tag => Prisma.sql`JSON_CONTAINS(p.tags, JSON_QUOTE(${tag}))`),
-          ' OR ',
-        )})`);
-      }
-
-      const whereSql = Prisma.join(conditions, ' AND ');
-      const sortBy = filters.sortBy || 'relevance';
-      const sortOrder = filters.sortOrder === 'asc' ? 'ASC' : 'DESC';
-      let orderSql: Prisma.Sql;
-      switch (sortBy) {
-        case 'price':
-          orderSql = Prisma.sql`p.price ${Prisma.raw(filters.sortOrder === 'desc' ? 'DESC' : 'ASC')}, p.createdAt DESC`;
-          break;
-        case 'newest':
-          orderSql = Prisma.sql`p.createdAt DESC`;
-          break;
-        case 'rating':
-          orderSql = Prisma.sql`(SELECT COUNT(*) FROM reviews r WHERE r.productId = p.id) DESC, p.createdAt DESC`;
-          break;
-        case 'popularity':
-          orderSql = Prisma.sql`(SELECT COUNT(*) FROM order_items oi WHERE oi.productId = p.id) DESC, p.createdAt DESC`;
-          break;
-        default:
-          orderSql = Prisma.sql`MATCH(p.name, p.shortDescription, p.description, p.sku) AGAINST (${fullTextQuery} IN BOOLEAN MODE) ${Prisma.raw(sortOrder)}, p.createdAt DESC`;
-      }
-
-      const [rows, countRows] = await Promise.all([
-        prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
-          SELECT p.id FROM products p WHERE ${whereSql}
-          ORDER BY ${orderSql} LIMIT ${limit} OFFSET ${(page - 1) * limit}
-        `),
-        prisma.$queryRaw<{ total: bigint }[]>(Prisma.sql`
-          SELECT COUNT(*) AS total FROM products p WHERE ${whereSql}
-        `),
-      ]);
-      const products = rows.length ? await prisma.product.findMany({
-        where: { id: { in: rows.map(row => row.id) } },
-        include: {
-          category: { select: { id: true, name: true, slug: true } },
-          images: { where: { isPrimary: true }, take: 1 },
-          inventory: { select: { quantity: true, reservedQuantity: true, trackQuantity: true, allowBackorder: true } },
-        },
-      }) : [];
-      const byId = new Map(products.map(product => [product.id, product]));
-      const orderedProducts = rows.map(row => byId.get(row.id)).filter((product): product is NonNullable<typeof product> => Boolean(product));
-      const total = Number(countRows[0]?.total || 0);
-      const totalPages = Math.ceil(total / limit);
-      return {
-        data: orderedProducts,
-        meta: { total, page, limit, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
-      };
-    }
-
     const where: Prisma.ProductWhereInput = {
       deletedAt: null,
       status: ProductStatus.ACTIVE,
