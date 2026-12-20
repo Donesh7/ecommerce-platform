@@ -43,3 +43,5 @@ services:
   - type: keyvalue
     name: ecommerce-cache
     plan: free
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
