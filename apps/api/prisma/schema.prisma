@@ -4,7 +4,6 @@
 
 generator client {
   provider        = "prisma-client-js"
-  previewFeatures = ["fullTextIndex"]
 }
 
 datasource db {
@@ -309,7 +308,6 @@ model Product {
   @@index([status])
   @@index([isFeatured])
   @@index([createdAt])
-  @@fulltext([name, shortDescription, description, sku], map: "products_catalog_fulltext")
   @@map("products")
 }
 

@@ -76,7 +76,7 @@ Deployment configuration and current service observations are documented in [doc
 - The shopping assistant requires `HF_TOKEN` on the API service. It reads active product data from the database and sends chat completion requests to Hugging Face Inference Providers. The token must remain server-side.
 - Product and category image uploads use local disk; production requires a mounted persistent volume. Image resizing, CDN delivery, malware scanning, and automatic cleanup of unused uploads are not included.
 - Some planned capabilities are partial; see the completion plan in [ARCHITECTURE.md](ARCHITECTURE.md).
-- Vercel and Railway production services are active, but the chatbot and email-verification code in this workspace is not deployed yet. Check `docs/production-deployment.md` for required settings before publishing it. Never commit `.env` files or paste secrets into chat.
+- Deploy the API on Render, the database on TiDB Cloud and the storefront on Vercel. See `docs/production-deployment.md` for required settings. Never commit `.env` files or paste secrets into chat.
 
 ## Project layout
 
