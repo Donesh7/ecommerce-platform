@@ -14,7 +14,7 @@ Requirements: Node.js 20 or newer, pnpm 9 or newer, and Docker with Docker Compo
 
 2. Copy `.env.example` to `apps/api/.env` and set strong local values for the JWT and session secrets. The API and Prisma CLI run from `apps/api`, so this is where their local environment file is loaded. The checked-in Compose configuration uses local MySQL and Redis defaults; use those only for local development.
 
-   Local password recovery and account verification use Mailpit from Docker Compose. Open `http://localhost:8025` to inspect emails. These local SMTP settings are only for development; production needs SMTP settings from the provider you choose. Without SMTP, password recovery and new email/password registration are unavailable, and the pages show the delivery error.
+   Local password recovery uses Mailpit from Docker Compose. Open `http://localhost:8025` to inspect emails. Production password recovery requires an email provider.
 
 3. Start MySQL, Redis, and the local Mailpit inbox:
 
@@ -22,7 +22,7 @@ Requirements: Node.js 20 or newer, pnpm 9 or newer, and Docker with Docker Compo
    pnpm docker:up
    ```
 
-   Mailpit accepts SMTP on `localhost:1025` and provides its inbox at `http://localhost:8025`. Registration sends a 24-hour, single-use verification link. Password reset links expire after one hour.
+   Mailpit accepts SMTP on `localhost:1025` and provides its inbox at `http://localhost:8025`. Password reset links expire after one hour.
 
 4. Generate the Prisma client, apply the current schema, and seed the catalog without clearing existing records:
 
@@ -72,7 +72,7 @@ Deployment configuration and current service observations are documented in [doc
 ## Current limitations
 
 - Email/password recovery depends on SMTP being configured in the runtime environment.
-- Email/password registration requires SMTP so the account verification link can be delivered. Google sign-in continues to use the Google-verified email flow.
+- Email/password registration is available immediately. Google sign-in remains available.
 - The shopping assistant requires `HF_TOKEN` on the API service. It reads active product data from the database and sends chat completion requests to Hugging Face Inference Providers. The token must remain server-side.
 - Product and category image uploads use local disk; production requires a mounted persistent volume. Image resizing, CDN delivery, malware scanning, and automatic cleanup of unused uploads are not included.
 - Some planned capabilities are partial; see the completion plan in [ARCHITECTURE.md](ARCHITECTURE.md).

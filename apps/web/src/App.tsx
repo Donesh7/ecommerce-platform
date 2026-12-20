@@ -22,7 +22,6 @@ const Login = lazy(() => import('./pages/auth/Login').then(m => ({ default: m.Lo
 const Register = lazy(() => import('./pages/auth/Register').then(m => ({ default: m.Register })));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword').then(m => ({ default: m.ResetPassword })));
-const VerifyEmail = lazy(() => import('./pages/auth/VerifyEmail').then(m => ({ default: m.VerifyEmail })));
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })));
 const Wishlist = lazy(() => import('./pages/Wishlist').then(m => ({ default: m.Wishlist })));
 const Orders = lazy(() => import('./pages/Orders').then(m => ({ default: m.Orders })));
@@ -91,7 +90,6 @@ function App() {
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/verify-email" element={<VerifyEmail />} />
 
             {/* Protected Customer Routes */}
             <Route element={<ProtectedRoute><Checkout /></ProtectedRoute>} path="/checkout" />

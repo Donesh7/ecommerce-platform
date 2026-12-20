@@ -3,7 +3,7 @@
 import { Router } from 'express';
 import { asyncHandler } from '../middleware/errorHandler';
 import { authMiddleware, optionalAuthMiddleware, getOrCreateCsrfToken } from '../middleware/auth';
-import { registerSchema, loginSchema, googleAuthSchema, changePasswordSchema, forgotPasswordSchema, resetPasswordSchema, refreshTokenSchema, verifyEmailSchema, resendEmailVerificationSchema } from '@ecommerce/validation';
+import { registerSchema, loginSchema, googleAuthSchema, changePasswordSchema, forgotPasswordSchema, resetPasswordSchema, refreshTokenSchema } from '@ecommerce/validation';
 import { validateBody } from '../middleware/validate';
 import { authController } from '../modules/auth/auth.controller';
 import { config } from '@ecommerce/config';
@@ -18,16 +18,6 @@ export const authRoutes = Router();
 authRoutes.post('/register',
   validateBody(registerSchema),
   asyncHandler(authController.register)
-);
-
-authRoutes.post('/verify-email',
-  validateBody(verifyEmailSchema),
-  asyncHandler(authController.verifyEmail)
-);
-
-authRoutes.post('/resend-verification',
-  validateBody(resendEmailVerificationSchema),
-  asyncHandler(authController.resendEmailVerification)
 );
 
 // Login
