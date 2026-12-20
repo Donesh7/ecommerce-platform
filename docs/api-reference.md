@@ -13,8 +13,6 @@ Unless marked public or guest-capable below, send the signed-in user's HTTP-only
 | GET | `/health/live` | Public | Liveness probe |
 | GET | `/api/v1` | Public | API version and route-group index |
 | POST | `/auth/register` | Public | Create account |
-| POST | `/auth/verify-email` | Public | Verify a 24-hour, single-use registration token |
-| POST | `/auth/resend-verification` | Public | Request another verification email |
 | POST | `/auth/login` | Public | Sign in |
 | POST | `/auth/google` | Public | Google sign-in/account creation |
 | POST | `/auth/refresh` | Public | Refresh session/access token |

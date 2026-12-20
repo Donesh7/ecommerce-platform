@@ -24,19 +24,8 @@ export const authController = {
       success: true,
       data: {
         user: result.user,
-        verificationRequired: true,
       },
     });
-  }),
-
-  verifyEmail: asyncHandler(async (req: Request, res: Response) => {
-    await authService.verifyEmail(req.body.token);
-    res.json({ success: true, message: 'Email verified. You can now sign in.' });
-  }),
-
-  resendEmailVerification: asyncHandler(async (req: Request, res: Response) => {
-    await authService.resendEmailVerification(req.body.email);
-    res.json({ success: true, message: 'If the account needs verification, a new email has been sent.' });
   }),
 
   // Login

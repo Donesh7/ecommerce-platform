@@ -14,21 +14,6 @@ const transporter = config.email.enabled
   : null;
 
 export const emailService = {
-  async sendEmailVerification(to: string, token: string): Promise<void> {
-    if (!transporter) throw new Error('SMTP email delivery is not configured');
-
-    const verifyUrl = new URL('/verify-email', config.app.url);
-    verifyUrl.searchParams.set('token', token);
-
-    await transporter.sendMail({
-      from: config.email.from,
-      to,
-      subject: 'Verify your Doomsday email address',
-      text: `Verify your email address to activate your Doomsday account. This link expires in 24 hours:\n\n${verifyUrl.toString()}\n\nIf you did not create this account, you can ignore this email.`,
-      html: `<p>Verify your email address to activate your Doomsday account.</p><p><a href="${verifyUrl.toString()}">Verify email address</a></p><p>This link expires in 24 hours. If you did not create this account, you can ignore this email.</p>`,
-    });
-  },
-
   async sendPasswordReset(to: string, token: string): Promise<void> {
     if (!transporter) throw new Error('SMTP email delivery is not configured');
 

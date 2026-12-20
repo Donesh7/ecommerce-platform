@@ -42,7 +42,7 @@ api.interceptors.response.use(
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
     // Handle 401 Unauthorized
-    const publicAuthRequest = /\/auth\/(login|register|google|forgot-password|reset-password|verify-email|resend-verification|refresh|csrf-token)(?:\?|$)/.test(originalRequest.url || '');
+    const publicAuthRequest = /\/auth\/(login|register|google|forgot-password|reset-password|refresh|csrf-token)(?:\?|$)/.test(originalRequest.url || '');
     if (error.response?.status === 401 && !publicAuthRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -88,8 +88,6 @@ export const apiClient = {
     forgotPassword: (email: string) => api.post('/auth/forgot-password', { email }),
     resetPassword: (data: { token: string; password: string }) =>
       api.post('/auth/reset-password', data),
-    verifyEmail: (token: string) => api.post('/auth/verify-email', { token }),
-    resendVerification: (email: string) => api.post('/auth/resend-verification', { email }),
   },
 
   chat: {

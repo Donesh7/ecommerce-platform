@@ -122,20 +122,11 @@ export function Register() {
         lastName: formData.lastName,
         phone: formData.phone.replace(/[\s().-]/g, ''),
       });
-      showToast({
-        type: 'success',
-        title: 'Check your email',
-        message: 'We sent a verification link. Verify your email before signing in.',
-      });
-      navigate(`/verify-email?email=${encodeURIComponent(formData.email)}`, { replace: true });
+      showToast({ type: 'success', title: 'Account created', message: 'You can now sign in.' });
+      navigate('/login', { replace: true });
     } catch (err: any) {
       const message = err.response?.data?.error?.message || err.message || 'Registration failed';
-      if (message.includes('Email already registered')) {
-        showToast({ type: 'info', title: 'Account already exists', message: 'You can sign in or request a verification link if the account is still pending.' });
-        navigate(`/verify-email?email=${encodeURIComponent(formData.email)}`, { replace: true });
-      } else {
-        setErrors({ form: message });
-      }
+      setErrors({ form: message });
       showToast({ type: 'error', title: 'Registration failed', message });
     } finally {
       setLoading(false);

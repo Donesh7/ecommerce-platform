@@ -142,9 +142,7 @@ export interface ResetPasswordInput {
   password: string;
 }
 
-export interface VerifyEmailInput {
-  token: string;
-}
+
 
 // ============================================
 // Address Types
