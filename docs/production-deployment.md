@@ -32,7 +32,7 @@ The build installs the workspace, generates Prisma Client and compiles packages.
 
 After the first successful migration, use the Render shell to run `pnpm --filter=@ecommerce/api bootstrap:super-admin` with temporary `BOOTSTRAP_SUPER_ADMIN_CONFIRM=CREATE_INITIAL_SUPER_ADMIN`, `BOOTSTRAP_SUPER_ADMIN_EMAIL`, and `BOOTSTRAP_SUPER_ADMIN_PASSWORD` environment variables. Use a unique password of at least 20 characters satisfying the application policy. Remove temporary variables afterward. Never use the destructive demo seed in production.
 
-The application currently supports only a local payment interface. Real payment processing needs a payment gateway integration before accepting payments.
+The blueprint enables the local mock payment interface so demo checkout completes. It records simulated payments and collects no money. Disable `MOCK_PAYMENT_ENABLED` for public production until a real gateway is integrated, and keep checkout closed during that period. Docker starts with the TiDB migration command.
 
 [Render disks](https://render.com/docs/disks) · [Render blueprints](https://render.com/docs/blueprint-spec)
 

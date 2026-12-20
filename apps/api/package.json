@@ -9,6 +9,7 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "start:prod": "prisma migrate deploy && node dist/index.js",
+    "start:tidb": "pnpm db:migrate:tidb && node dist/index.js",
     "clean": "rm -rf dist",
     "lint": "eslint src --ext .ts",
     "db:generate": "prisma generate",
